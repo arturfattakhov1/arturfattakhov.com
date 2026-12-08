@@ -1,0 +1,263 @@
+---
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import FitaInterviewFigure from '../../../components/FitaInterviewFigure.astro';
+import { fitaInterview, fitaInterviewCopy } from '../../../data/fita-interview';
+import { identity, schemaIds } from '../../../data/identity';
+import { mediaRecords, type MediaRecord } from '../../../data/media';
+import { pageContent } from '../../../data/pages';
+import { breadcrumbId, webpageId } from '../../../data/structured-data';
+import { languages, localizedPath, type Language } from '../../../i18n/config';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { serializeJsonLd } from '../../../utils/serialize-json-ld';
+
+export function getStaticPaths() {
+  const record = mediaRecords.find((entry) => entry.id === fitaInterview.recordId && entry.type === 'interview');
+  if (!record) return [];
+  return languages.map((lang) => ({ params: { lang }, props: { lang, record } }));
+}
+
+interface Props {
+  lang: Language;
+  record: MediaRecord;
+}
+
+const { lang, record } = Astro.props;
+const copy = fitaInterviewCopy[lang];
+const canonicalPath = localizedPath(lang, fitaInterview.route);
+const mediaPath = localizedPath(lang, 'media');
+const pageUrl = new URL(canonicalPath, identity.url).href;
+const imageUrl = new URL(fitaInterview.images.excerpt.src, identity.url).href;
+const issue = `${lang === 'ru' ? '№' : ''}${fitaInterview.issue} · ${fitaInterview.year}`;
+const pages = `${fitaInterview.firstPage}-${fitaInterview.lastPage}`;
+const seoTitle = `${record.title[lang]} (${fitaInterview.year}) | ${identity.name[lang]}`;
+const siteArticle = {
+  '@type': 'Article',
+  '@id': `${pageUrl}#article`,
+  headline: copy.title,
+  description: copy.description,
+  image: imageUrl,
+  inLanguage: lang,
+  mainEntityOfPage: { '@id': webpageId(canonicalPath) },
+  isPartOf: { '@id': schemaIds.website },
+  publisher: { '@id': schemaIds.person },
+  about: { '@id': schemaIds.person },
+  citation: {
+    '@type': 'Article',
+    name: fitaInterview.originalTitle,
+    genre: 'Interview',
+    inLanguage: 'ru',
+    datePublished: fitaInterview.year,
+    pageStart: fitaInterview.firstPage,
+    pageEnd: fitaInterview.lastPage,
+    about: { '@id': schemaIds.person },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Журнал «Фита»',
+      url: fitaInterview.publisherUrl,
+    },
+    isPartOf: {
+      '@type': 'PublicationIssue',
+      issueNumber: fitaInterview.issue,
+      isPartOf: {
+        '@type': 'Periodical',
+        name: 'Фита',
+        alternateName: 'FITA',
+        url: fitaInterview.publisherUrl,
+      },
+    },
+  },
+};
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      '@id': webpageId(canonicalPath),
+      url: pageUrl,
+      name: seoTitle,
+      description: copy.description,
+      inLanguage: lang,
+      isPartOf: { '@id': schemaIds.website },
+      breadcrumb: { '@id': breadcrumbId(canonicalPath) },
+      mainEntity: { '@id': siteArticle['@id'] },
+    },
+    siteArticle,
+  ],
+};
+---
+
+<BaseLayout
+  lang={lang}
+  canonicalPath={canonicalPath}
+  title={seoTitle}
+  description={copy.description}
+  type="article"
+  imagePath={fitaInterview.images.excerpt.src}
+  appendSiteName={false}
+  searchable
+  searchType={copy.format}
+>
+  <Breadcrumbs lang={lang} items={[{ label: pageContent[lang].media.title, href: mediaPath }, { label: record.title[lang] }]} />
+  <article class="fita-interview" id="fita-interview">
+    <header class="fita-interview__hero">
+      <div>
+        <p class="eyebrow">{copy.publisher} · {copy.format}</p>
+        <h1 data-pagefind-meta="title">{copy.title}</h1>
+        {lang === 'en' && <p class="fita-interview__original" lang="ru">«{fitaInterview.originalTitle}»</p>}
+        <p class="lead">{copy.lead}</p>
+      </div>
+      <FitaInterviewFigure lang={lang} image="excerpt" priority />
+    </header>
+
+    <dl class="fita-interview__facts">
+      <div><dt>{copy.issueLabel}</dt><dd>{issue}</dd></div>
+      <div><dt>{copy.pagesLabel}</dt><dd>{pages}</dd></div>
+      <div><dt>{copy.sectionLabel}</dt><dd>{copy.section}</dd></div>
+      <div><dt>{copy.roleLabel}</dt><dd>{copy.role}</dd></div>
+    </dl>
+
+    <div class="fita-interview__body">
+      <div class="fita-interview__text">
+        <section aria-labelledby="fita-overview">
+          <h2 id="fita-overview">{copy.overviewHeading}</h2>
+          {copy.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          <blockquote><p>{lang === 'ru' ? `«${copy.quote}»` : `“${copy.quote}”`}</p><footer>{identity.name[lang]}</footer></blockquote>
+        </section>
+        <section class="fita-interview__sources" aria-labelledby="fita-sources">
+          <h2 id="fita-sources">{copy.sourcesHeading}</h2>
+          <p><cite lang="ru">«{fitaInterview.originalTitle}»</cite>. {copy.publisher}, {copy.issueLabel.toLocaleLowerCase(lang)} {issue}, {copy.pagesLabel.toLocaleLowerCase(lang)} {pages}.</p>
+          <p>{copy.readOriginal}</p>
+          <ul>
+            {record.externalLinks.map((link) => <li><a href={link.url}>{link.source[lang]}<span aria-hidden="true"> ↗</span></a></li>)}
+          </ul>
+        </section>
+      </div>
+      <div class="fita-interview__cover">
+        <FitaInterviewFigure lang={lang} image="cover" />
+      </div>
+    </div>
+
+    <a class="text-link fita-interview__back" href={mediaPath + '#interviews-and-comments'}>
+      <span aria-hidden="true">← </span>{copy.backLink}
+    </a>
+  </article>
+  <script is:inline type="application/ld+json" set:html={serializeJsonLd(structuredData)} />
+</BaseLayout>
+
+<style>
+  .fita-interview {
+    max-width: var(--editorial-field);
+    padding-block: clamp(var(--space-8), 5vw, var(--space-16));
+  }
+
+  .fita-interview__hero,
+  .fita-interview__body {
+    display: grid;
+    gap: clamp(var(--space-6), 5vw, var(--space-16));
+    align-items: start;
+  }
+
+  .fita-interview__hero .lead {
+    margin-top: var(--space-4);
+  }
+
+  .fita-interview__original {
+    margin: var(--space-2) 0 0;
+    color: var(--muted);
+    font-family: var(--font-serif);
+  }
+
+  .fita-interview__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: clamp(var(--space-6), 5vw, var(--space-12)) 0;
+    padding: var(--space-4);
+    border-block: 1px solid var(--line);
+    background: var(--surface-subtle);
+  }
+
+  dt {
+    color: var(--muted);
+    font-size: var(--font-supporting);
+  }
+
+  dd {
+    margin: var(--space-1) 0 0;
+    font-weight: 650;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--font-section-title);
+  }
+
+  .fita-interview__text {
+    max-width: var(--reading-column);
+    color: var(--text-soft);
+  }
+
+  blockquote {
+    margin: var(--space-6) 0;
+    padding: var(--space-3) var(--space-4);
+    border-inline-start: 3px solid var(--accent);
+    background: var(--surface-subtle);
+  }
+
+  blockquote p {
+    margin: 0 0 var(--space-2);
+    color: var(--text);
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+  }
+
+  blockquote footer {
+    color: var(--muted);
+    font-size: var(--font-supporting);
+  }
+
+  .fita-interview__sources {
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+  }
+
+  .fita-interview__sources ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .fita-interview__sources a {
+    display: inline-block;
+    padding-block: var(--space-2);
+  }
+
+  .fita-interview__cover {
+    width: min(100%, 15rem);
+  }
+
+  .fita-interview__back {
+    display: inline-block;
+    margin-top: var(--space-6);
+    padding-block: var(--space-2);
+  }
+
+  @media (min-width: 44rem) {
+    .fita-interview__hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      align-items: center;
+    }
+
+    .fita-interview__facts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: var(--space-5);
+    }
+
+    .fita-interview__body {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+    }
+  }
+</style>

@@ -9,6 +9,8 @@ const newsletterFormUrl = 'https://sendsay.ru/form/x_1785247917138120/1/';
 const languages = ['ru', 'en'];
 const standardRoutes = ['', 'about', 'practice', 'research', 'publications', 'media', 'contact', 'consultation', 'profiles', 'knowledge', 'search', 'privacy', 'terms', 'disclaimer'];
 const searchableStandardRoutes = ['about', 'practice', 'research', 'publications', 'media', 'consultation', 'profiles', 'knowledge'];
+const fitaInterviewRoute = 'media/fita-interview-2026';
+const fitaInterviewRecordId = '2f7f8fa8-9817-42c4-9c2f-5de574bd7341';
 const bsavaCaseRoute = 'cases/bsava-manual-ultrasonography';
 const bsavaCaseSeoTitles = {
   ru: 'BSAVA Manual of Canine and Feline Ultrasonography: M1 и Windows 11',
@@ -512,6 +514,9 @@ assert(JSON.stringify(configuredMediaTypes) === JSON.stringify(allowedMediaTypes
 const cmsMedia = readJson('src/data/cms/media.json');
 exactKeys(cmsMedia, ['records'], 'CMS Media');
 assert(Array.isArray(cmsMedia.records) && cmsMedia.records.length > 0, 'CMS Media records are missing');
+const fitaInterviewPublished = cmsMedia.records.some(
+  (record) => record.id === fitaInterviewRecordId && record.type === 'interview' && record.status === 'published',
+);
 const mediaIds = new Set();
 const mediaOrders = new Set();
 for (const [index, record] of cmsMedia.records.entries()) {
@@ -624,6 +629,9 @@ for (const lang of languages) {
     article: true,
     bsavaCase: true,
   });
+  if (fitaInterviewPublished) {
+    expectedPages.push({ lang, route: fitaInterviewRoute, path: htmlPath(lang, fitaInterviewRoute), searchable: true, article: true });
+  }
 }
 for (const record of publishedKnowledgeRecords) {
   const route = `knowledge/${record.routeSlug}`;
@@ -788,10 +796,12 @@ for (const lang of languages) {
 
   const media = readFileSync(htmlPath(lang, 'media'), 'utf8');
   for (const record of cmsMedia.records) {
+    const isFitaInterview = record.id === fitaInterviewRecordId && record.type === 'interview';
+    const linkHtml = isFitaInterview && fitaInterviewPublished ? readFileSync(htmlPath(lang, fitaInterviewRoute), 'utf8') : media;
     for (const link of record.externalLinks) {
       if (record.status === 'published') {
         assert(
-          media.includes(link.url)
+          linkHtml.includes(link.url)
             && media.includes(record.title[lang])
             && media.includes(record.summary[lang])
             && (!record.role || media.includes(record.role[lang])),
@@ -801,6 +811,20 @@ for (const lang of languages) {
         assert(!media.includes(link.url) && !media.includes(record.title[lang]), `${lang}: draft Media record leaked ${record.id}`);
       }
     }
+  }
+  if (fitaInterviewPublished) {
+    const path = `/${lang}/${fitaInterviewRoute}/`;
+    const interview = readFileSync(htmlPath(lang, fitaInterviewRoute), 'utf8');
+    assert(media.includes(`href="${path}"`), `${lang}: Media is missing the FITA interview link`);
+    assert(interview.includes(`href="/${lang}/media/#interviews-and-comments"`), `${lang}: FITA interview is missing its back link`);
+    for (const target of languages) {
+      assert(interview.includes(`hreflang="${target}" href="${site}/${target}/${fitaInterviewRoute}/"`), `${lang}: FITA alternate is missing for ${target}`);
+    }
+    const excerpt = '/images/media/fita-interview-excerpt.webp';
+    const cover = '/images/media/fita-issue-12-cover.webp';
+    assert(media.includes(`src="${excerpt}"`) && interview.includes(`src="${excerpt}"`) && interview.includes(`src="${cover}"`), `${lang}: FITA assets are missing`);
+    assert(interview.includes(`property="og:image" content="${site}${excerpt}"`), `${lang}: FITA social image is missing`);
+    assert(!/<iframe\b|href="[^"]+\.pdf(?:[?#"])/i.test(interview), `${lang}: FITA interview must not expose a PDF`);
   }
   assert(count(media, /https:\/\/iz\.ru\/182(?:3909|4936)/g) === 2 && media.includes('https://naked-science.ru/'), `${lang}: grouped interdisciplinary coverage is incomplete`);
 
@@ -1003,6 +1027,9 @@ for (const record of publishedKnowledgeRecords) {
 for (const lang of languages) {
   const indexedContent = pagefindFragmentsByLanguage[lang].join('\n');
   assert(indexedContent.includes(`/${lang}/${bsavaCaseRoute}/`), `${lang}: BSAVA case is missing from Pagefind`);
+  if (fitaInterviewPublished) {
+    assert(indexedContent.includes(`/${lang}/${fitaInterviewRoute}/`), `${lang}: FITA interview is missing from Pagefind`);
+  }
 }
 
 const htmlOutput = expectedPages.map((page) => readFileSync(page.path, 'utf8')).join('\n');

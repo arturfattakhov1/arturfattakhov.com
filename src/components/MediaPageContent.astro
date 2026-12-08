@@ -1,13 +1,16 @@
 ---
 import { mediaPageCopy, mediaRecords } from '../data/media';
+import { fitaInterview, fitaInterviewCopy } from '../data/fita-interview';
 import type { Language } from '../i18n/config';
 import { localizedPath } from '../i18n/config';
 import Button from './Button.astro';
 import Container from './Container.astro';
+import FitaInterviewFigure from './FitaInterviewFigure.astro';
 import MediaSections from './MediaSections.astro';
 interface Props { lang: Language; }
 const { lang } = Astro.props;
 const copy = mediaPageCopy[lang];
+const fitaCopy = fitaInterviewCopy[lang];
 const interviews = mediaRecords.filter((record) => record.type === 'interview');
 const projects = mediaRecords.filter((record) => record.type === 'project');
 const authored = mediaRecords.filter((record) => ['video', 'article', 'podcast'].includes(record.type));
@@ -16,7 +19,21 @@ const authored = mediaRecords.filter((record) => ['video', 'article', 'podcast']
   <Fragment slot="opening"><Container size="reading" class="media-professional-intro"><p>{copy.opening}</p><Button href={localizedPath(lang, 'contact')} variant="secondary">{copy.inquiry}</Button></Container></Fragment>
   <Fragment slot="interviews">
     <Container size="reading">
-      {interviews.map((record) => (
+      {interviews.map((record) => record.id === fitaInterview.recordId ? (
+        <article class="media-compact-card media-featured-interview">
+          <div class="media-featured-interview__copy">
+            <p class="eyebrow">{fitaCopy.format}</p>
+            <h3>{record.title[lang]}</h3>
+            <p class="media-featured-interview__title">{fitaCopy.title}</p>
+            <p class="media-featured-interview__meta">
+              {fitaCopy.issueLabel} {lang === 'ru' ? '№' : ''}{fitaInterview.issue} · {fitaInterview.year} · {fitaCopy.pagesLabel} {fitaInterview.firstPage}-{fitaInterview.lastPage}
+            </p>
+            <p>{record.summary[lang]}</p>
+            <a class="text-link" href={localizedPath(lang, fitaInterview.route)}>{fitaCopy.detailsLink}<span aria-hidden="true"> →</span></a>
+          </div>
+          <FitaInterviewFigure lang={lang} image="excerpt" compact />
+        </article>
+      ) : (
         <article class="media-compact-card">
           <p>{copy.typeLabels[record.type]}</p>
           <h3>{record.title[lang]}</h3>
@@ -58,3 +75,37 @@ const authored = mediaRecords.filter((record) => ['video', 'article', 'podcast']
     </Container>
   </Fragment>
 </MediaSections>
+
+<style>
+  .media-featured-interview {
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  .media-featured-interview__copy {
+    min-width: 0;
+  }
+
+  .media-featured-interview__copy p:not(.eyebrow) {
+    margin: var(--space-2) 0;
+    color: var(--text-soft);
+  }
+
+  .media-featured-interview__title {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+  }
+
+  .media-featured-interview__copy .media-featured-interview__meta {
+    color: var(--muted);
+    font-size: var(--font-supporting);
+  }
+
+  @media (min-width: 44rem) {
+    .media-featured-interview {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      align-items: start;
+      gap: var(--space-6);
+    }
+  }
+</style>
