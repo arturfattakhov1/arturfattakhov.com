@@ -1,6 +1,36 @@
 {
   "records": [
     {
+      "id": "2f7f8fa8-9817-42c4-9c2f-5de574bd7341",
+      "type": "interview",
+      "status": "published",
+      "order": 5,
+      "title": {
+        "ru": "Интервью журналу «Фита»",
+        "en": "Interview with FITA magazine"
+      },
+      "summary": {
+        "ru": "Интервью международному детскому журналу о профессии ветеринарного врача, диагностических инструментах и работе с животными.",
+        "en": "An interview for an international children’s magazine about becoming a veterinarian, the tools vets use, and what it takes to work with animals."
+      },
+      "externalLinks": [
+        {
+          "source": {
+            "ru": "Сайт журнала «Фита»",
+            "en": "FITA magazine’s website"
+          },
+          "url": "https://sobakafita.com/"
+        },
+        {
+          "source": {
+            "ru": "Совместная публикация в Instagram",
+            "en": "Joint Instagram post"
+          },
+          "url": "https://www.instagram.com/p/DgH5_BgAmkW/?bqrl=cGt5OGVxNXAyc3Nz"
+        }
+      ]
+    },
+    {
       "id": "c1fed632-6f64-43e6-96c2-c3fca2a07734",
       "type": "interview",
       "status": "published",

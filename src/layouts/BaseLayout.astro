@@ -18,6 +18,7 @@ interface Props {
   searchType?: string;
   alternatePaths?: Record<Language, string>;
   appendSiteName?: boolean;
+  imagePath?: string;
 }
 
 const {
@@ -33,6 +34,7 @@ const {
   searchType,
   alternatePaths,
   appendSiteName = true,
+  imagePath,
 } = Astro.props;
 ---
 
@@ -58,6 +60,7 @@ const {
       modifiedTime={modifiedTime}
       alternatePaths={alternatePaths}
       appendSiteName={appendSiteName}
+      imagePath={imagePath}
     />
     {searchable && searchType && (
       <meta name="page-type" content={searchType} data-pagefind-meta="type[content]" />

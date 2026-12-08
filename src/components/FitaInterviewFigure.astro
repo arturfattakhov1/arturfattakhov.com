@@ -1,0 +1,61 @@
+---
+import { fitaInterview, fitaInterviewCopy } from '../data/fita-interview';
+import type { Language } from '../i18n/config';
+
+interface Props {
+  lang: Language;
+  image: keyof typeof fitaInterview.images;
+  priority?: boolean;
+  compact?: boolean;
+}
+
+const { lang, image, priority = false, compact = false } = Astro.props;
+const asset = fitaInterview.images[image];
+const copy = fitaInterviewCopy[lang];
+const { label, alt } = copy.figure[image];
+---
+
+<figure class="fita-figure">
+  <img
+    src={asset.src}
+    width={asset.width}
+    height={asset.height}
+    alt={alt}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : undefined}
+    decoding="async"
+  />
+  <figcaption>
+    {!compact && <strong>{label}</strong>}
+    <span>© <a href={fitaInterview.publisherUrl}>{copy.publisher}</a>, {fitaInterview.year}. {copy.permission}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .fita-figure {
+    min-width: 0;
+    margin: 0;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+
+  figcaption {
+    display: grid;
+    gap: var(--space-1);
+    margin-top: var(--space-2);
+    color: var(--muted);
+    font-size: var(--font-metadata);
+    line-height: 1.45;
+  }
+
+  strong {
+    color: var(--text-soft);
+  }
+</style>

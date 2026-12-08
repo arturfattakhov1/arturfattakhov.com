@@ -14,6 +14,7 @@ interface Props {
   modifiedTime?: Date;
   alternatePaths?: Record<Language, string>;
   appendSiteName?: boolean;
+  imagePath?: string;
 }
 
 const {
@@ -26,6 +27,7 @@ const {
   modifiedTime,
   alternatePaths,
   appendSiteName = true,
+  imagePath,
 } = Astro.props;
 
 const siteUrl = Astro.site ?? new URL(identity.url);
@@ -57,7 +59,9 @@ const structuredData = createIdentityJsonLd(lang, isAboutPage);
 {type === 'profile' && <meta property="profile:first_name" content={identity.givenName} />}
 {type === 'profile' && <meta property="profile:last_name" content={identity.familyName} />}
 
-<meta name="twitter:card" content="summary" />
+{imagePath && <meta property="og:image" content={new URL(imagePath, siteUrl)} />}
+{imagePath && <meta property="og:image:alt" content={title} />}
+<meta name="twitter:card" content={imagePath ? 'summary_large_image' : 'summary'} />
 <meta name="twitter:title" content={documentTitle} />
 <meta name="twitter:description" content={description} />
 
