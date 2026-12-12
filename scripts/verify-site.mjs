@@ -662,6 +662,8 @@ for (const page of expectedPages) {
     assert(count(html, /Записаться в лист ожидания/g) === 2, `${routePath}: expected Telegram and mobile waitlist CTAs`);
     assert(/<a\b[^>]*href="https:\/\/t\.me\/\+J9znPlXz6eJhMjcy"[^>]*>Записаться в лист ожидания<\/a>/.test(html), `${routePath}: invalid Telegram waitlist link`);
     assert(/<a\b[^>]*href="#waitlist"[^>]*>Записаться в лист ожидания<\/a>/.test(html) && /<section\b[^>]*id="waitlist"/.test(html), `${routePath}: invalid mobile waitlist link`);
+    assert(/<script\b[^>]*src="\/scripts\/course-waitlist\.js"[^>]*\bdefer\b[^>]*><\/script>/.test(html)
+      && existsSync(join(dist, 'scripts', 'course-waitlist.js')), `${routePath}: waitlist script must load from a same-origin file under production CSP`);
     assert(!/<(?:form|fieldset|input|iframe)\b|sendsay\.ru|data-course-preview/i.test(html), `${routePath}: previous waitlist controls detected`);
   } else {
     assert(html.includes('hreflang="ru"') && html.includes('hreflang="en"') && html.includes('hreflang="x-default"'), `${routePath}: hreflang set is incomplete`);
