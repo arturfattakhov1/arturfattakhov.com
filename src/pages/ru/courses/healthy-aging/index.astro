@@ -50,24 +50,7 @@ const breadcrumbs = createBreadcrumbJsonLd('ru', Astro.url.pathname, [{ label: t
   </div>
 </BaseLayout>
 
-<script>
-  const course = document.querySelector<HTMLElement>('.course');
-  const waitlist = document.getElementById('waitlist');
-  const dock = document.querySelector<HTMLElement>('.course-dock');
-
-  if (course && waitlist && dock && 'IntersectionObserver' in window) {
-    course.classList.add('course--scroll');
-
-    // Measure against the visible content area, which excludes the button.
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry?.rootBounds) {
-        dock.hidden = entry.boundingClientRect.top < entry.rootBounds.bottom || entry.isIntersecting;
-      }
-    }, { root: course });
-
-    observer.observe(waitlist);
-  }
-</script>
+<script is:inline src="/scripts/course-waitlist.js" defer></script>
 
 <style>
   :global(body):has(.course) { background: #fff; }
