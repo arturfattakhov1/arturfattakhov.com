@@ -20,6 +20,7 @@ interface Props {
   appendSiteName?: boolean;
   imagePath?: string;
   minimal?: boolean;
+  viewportFit?: 'cover';
 }
 
 const {
@@ -37,6 +38,7 @@ const {
   appendSiteName = true,
   imagePath,
   minimal = false,
+  viewportFit,
 } = Astro.props;
 ---
 
@@ -44,7 +46,7 @@ const {
 <html lang={lang}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content={`width=device-width, initial-scale=1${viewportFit ? `, viewport-fit=${viewportFit}` : ''}`} />
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#f7f8f5" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />

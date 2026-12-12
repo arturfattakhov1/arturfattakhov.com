@@ -7,9 +7,10 @@ const title = 'Здоровое долголетие собак и кошек';
 const description = 'Больше здоровых и счастливых лет рядом с любимым питомцем.';
 const cover = '/images/courses/healthy-aging.webp';
 const telegramInvite = 'https://t.me/+J9znPlXz6eJhMjcy';
+const waitlistLabel = 'Записаться в лист ожидания';
 const breadcrumbs = createBreadcrumbJsonLd('ru', Astro.url.pathname, [{ label: title }]);
 ---
-<BaseLayout lang="ru" title={title} description={description} canonicalPath="/ru/courses/healthy-aging/" alternatePaths={null} imagePath={cover} minimal>
+<BaseLayout lang="ru" title={title} description={description} canonicalPath="/ru/courses/healthy-aging/" alternatePaths={null} imagePath={cover} minimal viewportFit="cover">
   <script is:inline type="application/ld+json" set:html={serializeJsonLd(breadcrumbs)} />
   <article class="course">
     <div class="course-overview">
@@ -38,19 +39,40 @@ const breadcrumbs = createBreadcrumbJsonLd('ru', Astro.url.pathname, [{ label: t
       </div>
     </div>
 
-    <section class="course-registration" id="waitlist" aria-labelledby="waitlist-title">
+    <section class="course-registration" id="waitlist" aria-labelledby="waitlist-title" tabindex="-1">
       <h2 id="waitlist-title">Получите ранний доступ!</h2>
       <p>Вступите в закрытый Telegram-канал, чтобы первыми узнать о дате начала курса.</p>
-      <a class="course-button" href={telegramInvite} rel="noreferrer">Записаться в лист ожидания</a>
+      <a class="course-button" href={telegramInvite} rel="noreferrer">{waitlistLabel}</a>
     </section>
   </article>
+  <div class="course-dock" hidden>
+    <a class="course-button" href="#waitlist">{waitlistLabel}</a>
+  </div>
 </BaseLayout>
+
+<script>
+  const course = document.querySelector<HTMLElement>('.course');
+  const waitlist = document.getElementById('waitlist');
+  const dock = document.querySelector<HTMLElement>('.course-dock');
+
+  if (course && waitlist && dock && 'IntersectionObserver' in window) {
+    course.classList.add('course--scroll');
+
+    // Measure against the visible content area, which excludes the button.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.rootBounds) {
+        dock.hidden = entry.boundingClientRect.top < entry.rootBounds.bottom || entry.isIntersecting;
+      }
+    }, { root: course });
+
+    observer.observe(waitlist);
+  }
+</script>
 
 <style>
   :global(body):has(.course) { background: #fff; }
   :global(body):has(.course) :global(astro-dev-toolbar) { display: none; }
   .course {
-    --course-accent: #ffbd59;
     --course-line: #dfdcd6;
     width: min(100%, 33.5rem);
     margin-inline: auto;
@@ -90,7 +112,7 @@ const breadcrumbs = createBreadcrumbJsonLd('ru', Astro.url.pathname, [{ label: t
     padding: .55rem 1rem;
     border: 0;
     border-radius: .4rem;
-    background: var(--course-accent);
+    background: #ffbd59;
     color: #241a0c;
     font: 650 .94rem/1.25 var(--font-sans);
     text-align: center;
@@ -102,4 +124,64 @@ const breadcrumbs = createBreadcrumbJsonLd('ru', Astro.url.pathname, [{ label: t
   .course-registration h2 { margin: 0; font-size: clamp(1.28rem, 4vw, 1.5rem); line-height: 1.25; text-align: center; }
   .course-registration p { margin: .6rem 0 1rem; text-align: center; }
   .course-registration .course-button { width: 100%; margin-top: .25rem; }
+  .course-dock { display: none; }
+
+  @media screen and (max-width: 48rem),
+         screen and (orientation: landscape) and (max-width: 60rem) and (pointer: coarse) {
+    :global(.site-shell):has(.course) {
+      padding-block-start: env(safe-area-inset-top);
+      padding-inline: max(0px, calc(env(safe-area-inset-left) - var(--gutter)))
+        max(0px, calc(env(safe-area-inset-right) - var(--gutter)));
+    }
+
+    .course {
+      padding-block: .75rem max(2rem, calc(1rem + env(safe-area-inset-bottom)));
+      font-size: 1.125rem;
+      line-height: 1.6;
+    }
+
+    .course-back {
+      position: static;
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-bottom: .75rem;
+    }
+    .course-back:focus-visible { outline-offset: -.22rem; }
+    .course-intro img { width: 100%; }
+    .course h1 { font-size: clamp(1.55rem, 5.5vw, 1.85rem); }
+    .course-copy h2 { font-size: 1.2rem; }
+
+    :global(body):has(.course--scroll) { min-height: 0; }
+
+    :global(.site-shell):has(.course--scroll) {
+      min-height: 0;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    :global(main):has(> .course--scroll) {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .course--scroll {
+      flex: 1;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+    }
+
+    .course-dock:not([hidden]) {
+      display: block;
+      flex: none;
+      width: min(100%, 33.5rem);
+      margin-inline: auto;
+      padding-block: .5rem calc(.5rem + env(safe-area-inset-bottom));
+      border-top: 1px solid #dfdcd6;
+    }
+    .course-dock .course-button {
+      width: 100%;
+      min-height: 3rem;
+      font-size: 1rem;
+    }
+  }
 </style>

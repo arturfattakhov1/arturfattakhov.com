@@ -659,9 +659,10 @@ for (const page of expectedPages) {
   if (page.monolingual) {
     assert(!html.includes('hreflang=') && !html.includes('og:locale:alternate'), `${routePath}: missing translations must not be advertised`);
     assert(!existsSync(htmlPath('en', page.route)), `${routePath}: unexpected English route`);
-    assert(count(html, /Записаться в лист ожидания/g) === 1, `${routePath}: expected exactly one waitlist CTA`);
+    assert(count(html, /Записаться в лист ожидания/g) === 2, `${routePath}: expected Telegram and mobile waitlist CTAs`);
     assert(/<a\b[^>]*href="https:\/\/t\.me\/\+J9znPlXz6eJhMjcy"[^>]*>Записаться в лист ожидания<\/a>/.test(html), `${routePath}: invalid Telegram waitlist link`);
-    assert(!/<(?:form|fieldset|input|iframe)\b|sendsay\.ru|data-course-preview|href="#waitlist"/i.test(html), `${routePath}: previous waitlist controls detected`);
+    assert(/<a\b[^>]*href="#waitlist"[^>]*>Записаться в лист ожидания<\/a>/.test(html) && /<section\b[^>]*id="waitlist"/.test(html), `${routePath}: invalid mobile waitlist link`);
+    assert(!/<(?:form|fieldset|input|iframe)\b|sendsay\.ru|data-course-preview/i.test(html), `${routePath}: previous waitlist controls detected`);
   } else {
     assert(html.includes('hreflang="ru"') && html.includes('hreflang="en"') && html.includes('hreflang="x-default"'), `${routePath}: hreflang set is incomplete`);
   }
