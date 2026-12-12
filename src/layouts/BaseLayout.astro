@@ -16,9 +16,10 @@ interface Props {
   showVerifiedProfiles?: boolean;
   searchable?: boolean;
   searchType?: string;
-  alternatePaths?: Record<Language, string>;
+  alternatePaths?: Record<Language, string> | null;
   appendSiteName?: boolean;
   imagePath?: string;
+  minimal?: boolean;
 }
 
 const {
@@ -35,6 +36,7 @@ const {
   alternatePaths,
   appendSiteName = true,
   imagePath,
+  minimal = false,
 } = Astro.props;
 ---
 
@@ -68,12 +70,12 @@ const {
   </head>
   <body>
     <div class="site-shell">
-      <Header lang={lang} currentPath={canonicalPath} alternatePaths={alternatePaths} />
+      {!minimal && <Header lang={lang} currentPath={canonicalPath} alternatePaths={alternatePaths ?? undefined} />}
       <main id="main-content" tabindex="-1" data-pagefind-body={searchable ? true : undefined}>
         <slot />
       </main>
-      <Footer lang={lang} showVerifiedProfiles={showVerifiedProfiles} />
+      {!minimal && <Footer lang={lang} showVerifiedProfiles={showVerifiedProfiles} />}
     </div>
-    <script is:inline src="/scripts/navigation.js" defer></script>
+    {!minimal && <script is:inline src="/scripts/navigation.js" defer></script>}
   </body>
 </html>

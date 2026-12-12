@@ -34,5 +34,5 @@ const text = copy[lang];
       )}
     </Container>
   </PageSection>
-  <PageSection id="knowledge-related" title={text.related} density="compact"><Container size="reading"><nav class="compact-link-row" aria-label={text.related}><a href={localizedPath(lang, 'practice')}>{text.practice}</a><a href={localizedPath(lang, 'contact')}>{text.contact}</a><a href={localizedPath(lang, 'media')}>{text.media}</a></nav></Container></PageSection>
+  <PageSection id="knowledge-related" title={text.related} density="compact"><Container size="reading"><nav class="compact-link-row" aria-label={text.related}><a href={localizedPath(lang, 'practice')}>{text.practice}</a><a href={localizedPath(lang, 'contact')}>{text.contact}</a><a href={localizedPath(lang, 'media')}>{text.media}</a>{lang === 'ru' && <a href="/ru/courses/healthy-aging/">Курс «Здоровое долголетие собак и кошек»</a>}</nav></Container></PageSection>
 </div>

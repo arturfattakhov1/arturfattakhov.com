@@ -12,6 +12,7 @@ const searchableStandardRoutes = ['about', 'practice', 'research', 'publications
 const fitaInterviewRoute = 'media/fita-interview-2026';
 const fitaInterviewRecordId = '2f7f8fa8-9817-42c4-9c2f-5de574bd7341';
 const bsavaCaseRoute = 'cases/bsava-manual-ultrasonography';
+const healthyAgingRoute = 'courses/healthy-aging';
 const bsavaCaseSeoTitles = {
   ru: 'BSAVA Manual of Canine and Feline Ultrasonography: M1 и Windows 11',
   en: 'BSAVA Manual of Canine and Feline Ultrasonography: Apple Silicon and Windows 11',
@@ -646,6 +647,8 @@ for (const record of publishedKnowledgeRecords) {
   });
 }
 
+expectedPages.push({ lang: 'ru', route: healthyAgingRoute, path: htmlPath('ru', healthyAgingRoute), searchable: false, monolingual: true });
+
 for (const page of expectedPages) {
   assert(existsSync(page.path), `missing generated page: /${page.lang}/${page.route}`);
   const html = readFileSync(page.path, 'utf8');
@@ -653,7 +656,15 @@ for (const page of expectedPages) {
   assert(count(html, /<h1\b/g) === 1, `${routePath}: expected exactly one h1`);
   assert(html.includes(`<html lang="${page.lang}">`), `${routePath}: incorrect html language`);
   assert(html.includes(`<link rel="canonical" href="${site}${routePath}">`), `${routePath}: canonical is missing or incorrect`);
-  assert(html.includes('hreflang="ru"') && html.includes('hreflang="en"') && html.includes('hreflang="x-default"'), `${routePath}: hreflang set is incomplete`);
+  if (page.monolingual) {
+    assert(!html.includes('hreflang=') && !html.includes('og:locale:alternate'), `${routePath}: missing translations must not be advertised`);
+    assert(!existsSync(htmlPath('en', page.route)), `${routePath}: unexpected English route`);
+    assert(count(html, /Записаться в лист ожидания/g) === 1, `${routePath}: expected exactly one waitlist CTA`);
+    assert(/<a\b[^>]*href="https:\/\/t\.me\/\+J9znPlXz6eJhMjcy"[^>]*>Записаться в лист ожидания<\/a>/.test(html), `${routePath}: invalid Telegram waitlist link`);
+    assert(!/<(?:form|fieldset|input|iframe)\b|sendsay\.ru|data-course-preview|href="#waitlist"/i.test(html), `${routePath}: previous waitlist controls detected`);
+  } else {
+    assert(html.includes('hreflang="ru"') && html.includes('hreflang="en"') && html.includes('hreflang="x-default"'), `${routePath}: hreflang set is incomplete`);
+  }
   assert(html.includes('"@type":"Person"') && html.includes('"@type":"WebSite"'), `${routePath}: identity structured data is missing`);
   const jsonLdScripts = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)];
   assert(jsonLdScripts.length > 0, `${routePath}: JSON-LD scripts are missing`);
@@ -974,6 +985,8 @@ assert(
 );
 for (const lang of languages) assert(sitemap.includes(`${site}/${lang}/consultation/`), `${lang}: Consultation is missing from sitemap`);
 for (const lang of languages) assert(sitemapUrls.includes(`${site}/${lang}/${bsavaCaseRoute}/`), `${lang}: BSAVA case is missing from sitemap`);
+assert(sitemapUrls.includes(`${site}/ru/${healthyAgingRoute}/`), 'Russian course is missing from sitemap');
+assert(read('dist/ru/knowledge/index.html').includes(`href="/ru/${healthyAgingRoute}/"`), 'Russian Knowledge link to the course is missing');
 for (const record of publishedKnowledgeRecords) {
   const url = `${site}/${record.lang}/knowledge/${record.routeSlug}/`;
   assert(sitemapUrls.includes(url), `published Knowledge route is missing from sitemap: ${url}`);
