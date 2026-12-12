@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { createBreadcrumbJsonLd } from '../../../../data/structured-data';
+import { serializeJsonLd } from '../../../../utils/serialize-json-ld';
+
+const title = 'Здоровое долголетие собак и кошек';
+const description = 'Больше здоровых и счастливых лет рядом с любимым питомцем.';
+const cover = '/images/courses/healthy-aging.webp';
+const telegramInvite = 'https://t.me/+J9znPlXz6eJhMjcy';
+const breadcrumbs = createBreadcrumbJsonLd('ru', Astro.url.pathname, [{ label: title }]);
+---
+<BaseLayout lang="ru" title={title} description={description} canonicalPath="/ru/courses/healthy-aging/" alternatePaths={null} imagePath={cover} minimal>
+  <script is:inline type="application/ld+json" set:html={serializeJsonLd(breadcrumbs)} />
+  <article class="course">
+    <div class="course-overview">
+      <header class="course-intro">
+        <a class="course-back" href="/ru/" aria-label="На главную">‹</a>
+        <img src={cover} alt="Обложка курса. Пожилые собака и кошка, автор курса Артур Фаттахов с собакой." width="1440" height="1152" fetchpriority="high" />
+        <h1>{title}</h1>
+      </header>
+      <div class="course-copy">
+        <h2>{description}</h2>
+        <p>На шестинедельном авторском курсе ветеринарного врача Артура Фаттахова вы узнаете, как поддерживать <strong>здоровье, активность и хорошее самочувствие</strong> вашей собаки или кошки в пожилом возрасте. Обучение проходит в небольшой группе.</p>
+        <p><strong>Что мы разберём на курсе:</strong></p>
+        <ul>
+          <li>Как понять, что питомец испытывает <strong>боль</strong>, даже если внешне он выглядит здоровым.</li>
+          <li>Какие современные методы лечения и ухода помогают улучшить самочувствие пожилых животных.</li>
+          <li>Как подготовиться к посещению ветеринарного врача и какие вопросы стоит обсудить на приёме.</li>
+          <li>Как отличить обычные возрастные изменения поведения от признаков <strong>когнитивной дисфункции</strong>.</li>
+          <li>Что можно сделать для снижения риска когнитивных нарушений и поддержки питомца при их развитии.</li>
+          <li>Как вовремя замечать <strong>изменения в состоянии здоровья</strong> и понимать, когда необходимо обратиться к ветеринарному врачу.</li>
+          <li>Как оценивать <strong>качество жизни</strong> питомца и понимать его меняющиеся с возрастом потребности.</li>
+          <li>И многое другое!</li>
+        </ul>
+        <p>Каждую неделю мы будем встречаться в Яндекс Телемосте, подробно разбирать новую тему и обсуждать ваши вопросы.</p>
+        <p>Вы станете частью <strong>сообщества единомышленников</strong>, для которых здоровье и благополучие питомца так же важны, как здоровье любого другого члена семьи.</p>
+        <h2>Возраст не должен лишать вашего питомца радости жизни. Помогите ему <strong>оставаться активным, чувствовать себя хорошо и наслаждаться каждым днём рядом с вами!</strong></h2>
+      </div>
+    </div>
+
+    <section class="course-registration" id="waitlist" aria-labelledby="waitlist-title">
+      <h2 id="waitlist-title">Получите ранний доступ!</h2>
+      <p>Вступите в закрытый Telegram-канал, чтобы первыми узнать о дате начала курса.</p>
+      <a class="course-button" href={telegramInvite} rel="noreferrer">Записаться в лист ожидания</a>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  :global(body):has(.course) { background: #fff; }
+  :global(body):has(.course) :global(astro-dev-toolbar) { display: none; }
+  .course {
+    --course-accent: #ffbd59;
+    --course-line: #dfdcd6;
+    width: min(100%, 33.5rem);
+    margin-inline: auto;
+    padding-block: 1.25rem 2rem;
+    color: #242323;
+    font: 400 .98rem/1.53 var(--font-sans);
+  }
+  .course-intro { position: relative; }
+  .course-back {
+    position: absolute;
+    inset: 0 auto auto 0;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--course-line);
+    border-radius: 50%;
+    color: inherit;
+    text-decoration: none;
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+  .course-intro img { display: block; width: min(79%, 25rem); height: auto; margin: 0 auto; }
+  .course h1, .course h2 { max-inline-size: none; color: inherit; font-family: inherit; letter-spacing: -.025em; }
+  .course h1 { margin: .85rem 0 0; font-size: clamp(1.3rem, 3.45vw, 1.64rem); line-height: 1.2; }
+  .course-copy { margin-top: 1rem; padding-top: 1.25rem; border-top: 1px solid var(--course-line); }
+  .course-copy h2 { margin: 0 0 .95rem; font-size: 1.025rem; line-height: 1.45; font-weight: 600; }
+  .course-copy p { margin: 0 0 1rem; }
+  .course-copy ul { margin: -.35rem 0 1.25rem; padding-inline-start: 1.15rem; }
+  .course-copy li + li { margin-top: .36rem; }
+  .course-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 2.75rem;
+    max-width: 100%;
+    padding: .55rem 1rem;
+    border: 0;
+    border-radius: .4rem;
+    background: var(--course-accent);
+    color: #241a0c;
+    font: 650 .94rem/1.25 var(--font-sans);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .course-button:hover { background: #ffb13e; color: #241a0c; }
+  .course-registration { border-top: 1px solid var(--course-line); margin-top: 1.35rem; padding-top: 1.35rem; scroll-margin-top: 1rem; }
+  .course-registration h2 { margin: 0; font-size: clamp(1.28rem, 4vw, 1.5rem); line-height: 1.25; text-align: center; }
+  .course-registration p { margin: .6rem 0 1rem; text-align: center; }
+  .course-registration .course-button { width: 100%; margin-top: .25rem; }
+</style>
